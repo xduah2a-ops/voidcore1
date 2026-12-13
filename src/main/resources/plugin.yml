@@ -1,0 +1,59 @@
+name: VoidCore
+version: '${project.version}'
+main: pl.voidmc.core.VoidCore
+api-version: '1.21'
+author: VoidMC.pl
+description: Core serwera voidmc.pl
+
+commands:
+  vanish:
+    description: Wlacza/wylacza vanish
+    aliases: [v]
+  voidban:
+    description: Banuje gracza (GUI lub /voidban gracz czas powod)
+  voidunban:
+    description: Odbanowuje gracza
+  voidbans:
+    description: Lista banow (GUI)
+  voidmute:
+    description: Wycisza gracza (GUI lub /voidmute gracz czas powod)
+  voidunmute:
+    description: Odcisza gracza
+  voidmutes:
+    description: Lista mute (GUI)
+  keyall:
+    description: Daje klucze wszystkim graczom
+  eventy:
+    description: Menu eventow
+    aliases: [eventy, eventmenu]
+  voidcore:
+    description: Komendy admina VoidCore
+
+permissions:
+  voidcore.vanish:
+    default: op
+  voidcore.vanish.see:
+    default: op
+  voidcore.ban:
+    default: op
+  voidcore.unban:
+    default: op
+  voidcore.mute:
+    default: op
+  voidcore.unmute:
+    default: op
+  voidcore.exempt:
+    description: Nie mozna ukarac tego gracza
+    default: false
+  voidcore.keyall:
+    default: op
+  voidcore.events.admin:
+    default: op
+  voidcore.admin:
+    default: op
+  voidcore.combat.bypass:
+    default: false
+  voidcore.end.bypass:
+    default: false
+  voidcore.debris.bypass:
+    default: false

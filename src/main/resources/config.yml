@@ -1,0 +1,160 @@
+# ===== VoidCore - voidmc.pl =====
+prefix: "&5&lVoidMC &8» &7"
+
+messages:
+  no-permission: "&cNie masz uprawnien."
+  player-only: "&cTa komenda jest tylko dla graczy."
+  player-not-found: "&cNie znaleziono takiego gracza (musi byc kiedys na serwerze)."
+  invalid-time: "&cZly czas! Przyklady: &f30m&c, &f1h&c, &f7d&c, &f1d12h&c, &fperm"
+  permanent: "&4na zawsze"
+  exempt: "&cNie mozesz ukarac tego gracza."
+  usage-ban: "&cUzycie: &f/voidban <gracz> [czas] [powod] &7(bez czasu i powodu otworzy GUI)"
+  usage-mute: "&cUzycie: &f/voidmute <gracz> [czas] [powod] &7(bez czasu i powodu otworzy GUI)"
+  usage-unban: "&cUzycie: &f/voidunban <gracz>"
+  usage-unmute: "&cUzycie: &f/voidunmute <gracz>"
+  already-banned: "&cTen gracz jest juz zbanowany."
+  already-muted: "&cTen gracz jest juz wyciszony."
+  not-banned: "&cTen gracz nie jest zbanowany."
+  not-muted: "&cTen gracz nie jest wyciszony."
+  ban-broadcast: "&8[&4BAN&8] &f%player% &7zostal zbanowany przez &f%admin% &7na &f%time%&7. Powod: &c%reason%"
+  mute-broadcast: "&8[&6MUTE&8] &f%player% &7zostal wyciszony przez &f%admin% &7na &f%time%&7. Powod: &c%reason%"
+  unban-broadcast: "&8[&aUNBAN&8] &f%player% &7zostal odbanowany przez &f%admin%&7."
+  unmute-broadcast: "&8[&aUNMUTE&8] &f%player% &7zostal odciszony przez &f%admin%&7."
+  you-muted: "&cZostales wyciszony przez &f%admin% &cna &f%time%&c. Powod: &f%reason%"
+  you-unmuted: "&aZostales odciszony."
+  muted-chat: "&cJestes wyciszony! Powod: &f%reason% &8| &cPozostalo: &f%time%"
+  muted-command: "&cNie mozesz uzywac tej komendy bedac wyciszonym!"
+  gui-missing: "&cWybierz czas ORAZ powod kary!"
+  vanish-on: "&aVanish &2WLACZONY&a. Jestes niewidoczny."
+  vanish-off: "&cVanish &4WYLACZONY&c. Jestes widoczny."
+  combat-start: "&c&lWalka! &7Nie wylogowuj sie przez &f%time%s&7!"
+  combat-end: "&a&lKoniec walki! &7Mozesz sie juz bezpiecznie wylogowac."
+  combat-command: "&cNie mozesz uzywac tej komendy podczas walki!"
+  combat-logout: "&8[&cAntyLogout&8] &f%player% &7wylogowal sie podczas walki i &czginal&7!"
+  end-blocked: "&cEnd jest zablokowany!"
+  end-portal: "&5Portal do Endu jest zamkniety - przeniesiono Cie na spawn."
+  debris-blocked: "&cKopanie Ancient Debris jest zablokowane na tym serwerze!"
+  events-disabled: "&cTen event jest teraz nieaktywny."
+  events-toggled: "&7Event &f%id% &7jest teraz: %state%"
+  events-unknown: "&cNie ma takiego eventu w config.yml."
+  events-usage: "&cUzycie: &f/eventy &7| &f/eventy toggle <id>"
+  keyall-manual: "&aWykonano keyall."
+  reload: "&aPrzeladowano konfiguracje VoidCore."
+  spawn-set: "&aUstawiono spawn dla portalu Endu na Twojej pozycji."
+
+# Ekran kicka po banie
+ban-screen:
+  - "&5&lVOIDMC.PL"
+  - ""
+  - "&cZostales zbanowany!"
+  - "&7Powod: &f%reason%"
+  - "&7Nalozyl: &f%admin%"
+  - "&7Wygasa za: &f%time%"
+  - ""
+  - "&8Odwolanie: discord voidmc.pl"
+
+# Wybory w GUI /voidban i /voidmute (max 7 sztuk kazdy)
+gui:
+  durations: ["1h", "6h", "1d", "3d", "7d", "30d", "perm"]
+  reasons:
+    - "Cheaty / hack"
+    - "Obraza graczy"
+    - "Spam / flood"
+    - "Reklama"
+    - "Griefing"
+    - "Wykorzystywanie bledow"
+    - "Lamanie regulaminu"
+
+mute:
+  blocked-commands: [msg, tell, w, whisper, r, reply, m, t, me, say, mail]
+
+# Antylogout
+combat:
+  seconds: 15
+  allowed-commands: [msg, tell, w, r, reply, helpop]
+
+# Spawn (przenoszenie z portalu Endu)
+spawn:
+  world: ""            # pusta = pierwszy swiat (world)
+  custom:              # /voidcore setspawn ustawia to automatycznie
+    enabled: false
+    world: world
+    x: 0.5
+    y: 100.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+
+# Automatyczny keyall
+keyall:
+  timezone: "Europe/Warsaw"
+  auto:
+    enabled: true
+    minutes: [0]       # o ktorej minucie (0 = pelna godzina)
+    hours: []          # puste = co godzine; np. [12,14,16,18,20,22]
+  # komendy keyall (te same dla /keyall i automatu)
+  commands:
+    - "case give key all rzadka 5"
+    - "case give key all epicka 5"
+  broadcast:
+    - ""
+    - "&5&lKEYALL &8» &7Wszyscy gracze dostali &b5x Rzadki &7i &d5x Epicki &7klucz!"
+    - ""
+  legendary:
+    enabled: true
+    after-hour: 20     # od tej godziny wlacznie (20:00)
+    weekend-only: true # tylko sobota i niedziela
+    once-per-day: true # tylko jedna legendarna dziennie
+    commands:
+      - "case give key all legendarna 1"
+    broadcast:
+      - ""
+      - "&6&lLEGENDARNY KEYALL &8» &7Wszyscy dostali &61x Legendarny &7klucz!"
+      - ""
+
+# Menu eventow (/eventy)
+events:
+  title: "&5&lEVENTY &8» &7VoidMC"
+  rows: 3
+  filler: true
+  status-on: "&a✔ Aktywny &7- kliknij aby dolaczyc"
+  status-off: "&c✖ Obecnie nieaktywny"
+  # commands: "player: komenda" (jako gracz) lub "console: komenda"; %player% = nick
+  list:
+    lms:
+      slot: 10
+      material: DIAMOND_SWORD
+      name: "&c&lLast Man Standing"
+      lore:
+        - "&7Ostatni zywy wygrywa!"
+        - "&7Nagroda: &eklucze + monety"
+      enabled: true
+      commands:
+        - "player: warp lms"
+    spleef:
+      slot: 12
+      material: SNOWBALL
+      name: "&b&lSpleef"
+      lore:
+        - "&7Zniszcz podloge przeciwnikom!"
+      enabled: true
+      commands:
+        - "player: warp spleef"
+    parkour:
+      slot: 14
+      material: LEATHER_BOOTS
+      name: "&a&lParkour"
+      lore:
+        - "&7Przejdz trase najszybciej!"
+      enabled: true
+      commands:
+        - "player: warp parkour"
+    drop:
+      slot: 16
+      material: CHEST
+      name: "&6&lDrop Party"
+      lore:
+        - "&7Lap przedmioty z nieba!"
+      enabled: false
+      commands:
+        - "player: warp dropparty"

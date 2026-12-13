@@ -1,0 +1,42 @@
+# VoidCore
+
+Autorski core pod serwer **voidmc.pl** — Paper **1.21.11**, Java **21**.
+
+## Funkcje
+
+| Funkcja | Opis |
+|---|---|
+| `/vanish` (`/v`) | Niewidzialność dla graczy (widoczny dla `voidcore.vanish.see`) |
+| `/voidban <gracz> [czas] [powód]` | Ban; bez czasu i powodu otwiera **GUI** |
+| `/voidmute <gracz> [czas] [powód]` | Mute; bez czasu i powodu otwiera **GUI** |
+| `/voidunban`, `/voidunmute` | Zdjęcie kary |
+| `/voidbans`, `/voidmutes` | GUI z aktywnymi karami (klik = zdjęcie kary) |
+| Antylogout | Tag walki, śmierć przy wylogowaniu, blokada komend |
+| `/eventy` | Menu eventów z `config.yml`; `/eventy toggle <id>` włącza/wyłącza |
+| Auto keyall | Co godzinę: `case give key all rzadka 5` + `epicka 5`; legendarna (1x) tylko w weekendy od 20:00 |
+| `/keyall` | Te same komendy co automat, bez legendarnej |
+| Blokada Endu | Brak teleportu do Endu; wejście w portal = spawn |
+| Ancient Debris | Nie można kopać (ani wysadzać) |
+| `/voidcore reload`, `setspawn` | Administracja |
+
+Czas: `30m`, `1h`, `7d`, `1d12h`, `perm`.
+
+## Uprawnienia
+
+`voidcore.vanish`, `voidcore.vanish.see`, `voidcore.ban`, `voidcore.unban`, `voidcore.mute`,
+`voidcore.unmute`, `voidcore.exempt`, `voidcore.keyall`, `voidcore.events.admin`, `voidcore.admin`,
+`voidcore.combat.bypass`, `voidcore.end.bypass`, `voidcore.debris.bypass`
+
+## Budowanie
+
+```bash
+mvn clean package
+```
+
+Gotowy plik: `target/VoidCore.jar` → wrzuć do `plugins/`.
+GitHub Actions buduje JAR automatycznie (zakładka *Actions* → artefakt `VoidCore`).
+
+## Konfiguracja
+
+Wszystko w `plugins/VoidCore/config.yml`: wiadomości, ekran bana, opcje GUI, antylogout,
+spawn, komendy i godziny keyalla, lista eventów.
