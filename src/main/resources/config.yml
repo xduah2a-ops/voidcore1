@@ -8,8 +8,8 @@ messages:
   invalid-time: "&cZly czas! Przyklady: &f30m&c, &f1h&c, &f7d&c, &f1d12h&c, &fperm"
   permanent: "&4na zawsze"
   exempt: "&cNie mozesz ukarac tego gracza."
-  usage-ban: "&cUzycie: &f/voidban <gracz> [czas] [powod] &7(bez czasu i powodu otworzy GUI)"
-  usage-mute: "&cUzycie: &f/voidmute <gracz> [czas] [powod] &7(bez czasu i powodu otworzy GUI)"
+  usage-ban: "&cUzycie: &f/voidban <gracz> [czas] [powod] &7(samo /voidban = lista banow, /voidban <gracz> = GUI)"
+  usage-mute: "&cUzycie: &f/voidmute <gracz> [czas] [powod] &7(samo /voidmute = lista mute, /voidmute <gracz> = GUI)"
   usage-unban: "&cUzycie: &f/voidunban <gracz>"
   usage-unmute: "&cUzycie: &f/voidunmute <gracz>"
   already-banned: "&cTen gracz jest juz zbanowany."
@@ -38,6 +38,18 @@ messages:
   events-toggled: "&7Event &f%id% &7jest teraz: %state%"
   events-unknown: "&cNie ma takiego eventu w config.yml."
   events-usage: "&cUzycie: &f/eventy &7| &f/eventy toggle <id>"
+  check-usage: "&cUzycie: &f/sprawdz <gracz> &7| &f/sprawdz koniec <gracz>"
+  check-no-location: "&cNie ustawiono miejsca sprawdzania! Stan tam gdzie chcesz i wpisz &f/voidcore setcheck"
+  check-set: "&aUstawiono miejsce sprawdzania na Twojej pozycji."
+  check-self: "&cNie mozesz sprawdzac samego siebie."
+  check-already: "&cTen gracz jest juz sprawdzany."
+  check-started-staff: "&aSprawdzasz gracza &f%player%&a. Zostal przeteleportowany i zamrozony. Zakoncz: &f/sprawdz koniec %player%"
+  check-started-target: "&c&lJestes sprawdzany przez administracje! &7Nie ruszaj sie i nie wylogowuj sie."
+  check-ended-staff: "&aZakonczono sprawdzanie gracza &f%player%&a."
+  check-ended-target: "&aSprawdzanie zakonczone. Jestes wolny."
+  check-not-checked: "&cTen gracz nie jest aktualnie sprawdzany."
+  check-logout: "&8[&cSprawdzanie&8] &f%player% &7wylogowal sie podczas sprawdzania!"
+  check-command-blocked: "&cNie mozesz uzywac tej komendy podczas sprawdzania."
   keyall-manual: "&aWykonano keyall."
   reload: "&aPrzeladowano konfiguracje VoidCore."
   spawn-set: "&aUstawiono spawn dla portalu Endu na Twojej pozycji."
@@ -72,6 +84,23 @@ mute:
 combat:
   seconds: 15
   allowed-commands: [msg, tell, w, r, reply, helpop]
+
+# Sprawdzanie graczy (/sprawdz) - miejsce ustawiasz: /voidcore setcheck
+# Sprawdzany gracz: ignoruje walke (antylogut na nim nie dziala), jest zamrozony i nie moze nic robic.
+check:
+  location-set: false
+  world: world
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+  teleport-staff: true            # czy admin tez ma byc teleportowany (i wrocic po /sprawdz koniec)
+  allowed-commands: [msg, tell, w, r, reply]
+  logout-ban:                     # kara za wylogowanie w trakcie sprawdzania
+    enabled: false
+    duration: perm
+    reason: "Wylogowanie podczas sprawdzania"
 
 # Spawn (przenoszenie z portalu Endu)
 spawn:

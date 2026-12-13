@@ -61,8 +61,13 @@ public final class CombatManager implements Listener {
         return until != null && System.currentTimeMillis() < until;
     }
 
+    public void clear(Player p) {
+        tags.remove(p.getUniqueId());
+    }
+
     private void tag(Player p) {
         if (p.hasPermission("voidcore.combat.bypass")) return;
+        if (plugin.check().isChecked(p)) return;
         int sec = plugin.getConfig().getInt("combat.seconds", 15);
         boolean was = isTagged(p);
         tags.put(p.getUniqueId(), System.currentTimeMillis() + sec * 1000L);
@@ -94,7 +99,7 @@ public final class CombatManager implements Listener {
         boolean wasKicked = kicked.remove(p.getUniqueId());
         boolean tagged = isTagged(p);
         tags.remove(p.getUniqueId());
-        if (tagged && !wasKicked && !p.isDead()) {
+        if (tagged && !wasKicked && !p.isDead() && !plugin.check().isChecked(p)) {
             p.setHealth(0.0);
             Bukkit.broadcastMessage(plugin.prefix() + plugin.raw("combat-logout", "%player%", p.getName()));
         }

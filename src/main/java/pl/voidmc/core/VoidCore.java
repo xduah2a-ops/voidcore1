@@ -10,6 +10,8 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.voidmc.core.check.CheckCommand;
+import pl.voidmc.core.check.CheckManager;
 import pl.voidmc.core.combat.CombatManager;
 import pl.voidmc.core.events.EventMenu;
 import pl.voidmc.core.events.EventsCommand;
@@ -38,6 +40,7 @@ public final class VoidCore extends JavaPlugin {
     private CombatManager combat;
     private KeyAllManager keyAll;
     private EventMenu eventMenu;
+    private CheckManager check;
 
     @Override
     public void onEnable() {
@@ -51,6 +54,7 @@ public final class VoidCore extends JavaPlugin {
         combat = new CombatManager(this);
         keyAll = new KeyAllManager(this);
         eventMenu = new EventMenu(this);
+        check = new CheckManager(this);
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(new GuiProtectListener(), this);
@@ -59,6 +63,7 @@ public final class VoidCore extends JavaPlugin {
         pm.registerEvents(listGui, this);
         pm.registerEvents(vanish, this);
         pm.registerEvents(combat, this);
+        pm.registerEvents(check, this);
         pm.registerEvents(eventMenu, this);
         pm.registerEvents(new EndListener(this), this);
         pm.registerEvents(new DebrisListener(this), this);
@@ -70,6 +75,7 @@ public final class VoidCore extends JavaPlugin {
         reg("vanish", new VanishCommand(this));
         reg("keyall", new KeyAllCommand(this));
         reg("eventy", new EventsCommand(this));
+        reg("sprawdz", new CheckCommand(this));
         reg("voidcore", new CoreCommand(this));
 
         vanish.start();
@@ -134,6 +140,8 @@ public final class VoidCore extends JavaPlugin {
     public PunishGui punishGui() { return punishGui; }
     public PunishListGui listGui() { return listGui; }
     public VanishManager vanish() { return vanish; }
+    public CombatManager combat() { return combat; }
+    public CheckManager check() { return check; }
     public KeyAllManager keyAll() { return keyAll; }
     public EventMenu eventMenu() { return eventMenu; }
 }

@@ -24,7 +24,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (a.length == 0) {
-            s.sendMessage(plugin.prefix() + "/voidcore reload | setspawn");
+            s.sendMessage(plugin.prefix() + "/voidcore reload | setspawn | setcheck");
             return true;
         }
         if (a[0].equalsIgnoreCase("reload")) {
@@ -45,6 +45,21 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             plugin.getConfig().set("spawn.custom.pitch", (double) loc.getPitch());
             plugin.saveConfig();
             plugin.send(s, "spawn-set");
+        } else if (a[0].equalsIgnoreCase("setcheck")) {
+            if (!(s instanceof Player p)) {
+                plugin.send(s, "player-only");
+                return true;
+            }
+            Location loc = p.getLocation();
+            plugin.getConfig().set("check.location-set", true);
+            plugin.getConfig().set("check.world", loc.getWorld().getName());
+            plugin.getConfig().set("check.x", loc.getX());
+            plugin.getConfig().set("check.y", loc.getY());
+            plugin.getConfig().set("check.z", loc.getZ());
+            plugin.getConfig().set("check.yaw", (double) loc.getYaw());
+            plugin.getConfig().set("check.pitch", (double) loc.getPitch());
+            plugin.saveConfig();
+            plugin.send(s, "check-set");
         }
         return true;
     }
@@ -53,7 +68,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
-            for (String x : List.of("reload", "setspawn")) {
+            for (String x : List.of("reload", "setspawn", "setcheck")) {
                 if (x.startsWith(a[0].toLowerCase())) out.add(x);
             }
         }

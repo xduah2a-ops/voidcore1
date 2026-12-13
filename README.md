@@ -7,8 +7,11 @@ Autorski core pod serwer **voidmc.pl** — Paper **1.21.11**, Java **21**.
 | Funkcja | Opis |
 |---|---|
 | `/vanish` (`/v`) | Niewidzialność dla graczy (widoczny dla `voidcore.vanish.see`) |
-| `/voidban <gracz> [czas] [powód]` | Ban; bez czasu i powodu otwiera **GUI** |
-| `/voidmute <gracz> [czas] [powód]` | Mute; bez czasu i powodu otwiera **GUI** |
+| `/voidban` | Otwiera **GUI z listą banów** (klik = unban) |
+| `/voidban <gracz> [czas] [powód]` | Ban; samo `<gracz>` otwiera **GUI** wyboru czasu i powodu |
+| `/voidmute` | Otwiera **GUI z listą mute** |
+| `/voidmute <gracz> [czas] [powód]` | Mute; samo `<gracz>` otwiera **GUI** |
+| `/sprawdz <gracz>` | Teleport gracza na miejsce sprawdzania (zamrożony, antylogut wyłączony); `/sprawdz koniec <gracz>` kończy |
 | `/voidunban`, `/voidunmute` | Zdjęcie kary |
 | `/voidbans`, `/voidmutes` | GUI z aktywnymi karami (klik = zdjęcie kary) |
 | Antylogout | Tag walki, śmierć przy wylogowaniu, blokada komend |
@@ -17,7 +20,7 @@ Autorski core pod serwer **voidmc.pl** — Paper **1.21.11**, Java **21**.
 | `/keyall` | Te same komendy co automat, bez legendarnej |
 | Blokada Endu | Brak teleportu do Endu; wejście w portal = spawn |
 | Ancient Debris | Nie można kopać (ani wysadzać) |
-| `/voidcore reload`, `setspawn` | Administracja |
+| `/voidcore reload`, `setspawn`, `setcheck` | Administracja (`setcheck` = miejsce sprawdzania) |
 
 Czas: `30m`, `1h`, `7d`, `1d12h`, `perm`.
 
@@ -25,7 +28,7 @@ Czas: `30m`, `1h`, `7d`, `1d12h`, `perm`.
 
 `voidcore.vanish`, `voidcore.vanish.see`, `voidcore.ban`, `voidcore.unban`, `voidcore.mute`,
 `voidcore.unmute`, `voidcore.exempt`, `voidcore.keyall`, `voidcore.events.admin`, `voidcore.admin`,
-`voidcore.combat.bypass`, `voidcore.end.bypass`, `voidcore.debris.bypass`
+`voidcore.check`, `voidcore.combat.bypass`, `voidcore.end.bypass`, `voidcore.debris.bypass`
 
 ## Budowanie
 

@@ -42,7 +42,11 @@ public final class PunishCommands implements CommandExecutor, TabCompleter {
             return;
         }
         if (a.length == 0) {
-            plugin.send(s, "usage-" + base);
+            if (s instanceof Player p) {
+                plugin.listGui().open(p, type);
+            } else {
+                plugin.send(s, "usage-" + base);
+            }
             return;
         }
         OfflinePlayer target = resolve(a[0]);

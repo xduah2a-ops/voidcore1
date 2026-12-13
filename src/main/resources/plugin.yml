@@ -26,6 +26,8 @@ commands:
   eventy:
     description: Menu eventow
     aliases: [eventy, eventmenu]
+  sprawdz:
+    description: Sprawdzanie gracza (teleport na miejsce sprawdzania)
   voidcore:
     description: Komendy admina VoidCore
 
@@ -46,6 +48,8 @@ permissions:
     description: Nie mozna ukarac tego gracza
     default: false
   voidcore.keyall:
+    default: op
+  voidcore.check:
     default: op
   voidcore.events.admin:
     default: op
