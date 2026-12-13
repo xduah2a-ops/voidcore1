@@ -3,6 +3,8 @@ package pl.voidmc.core.combat;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -13,6 +15,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 import pl.voidmc.core.VoidCore;
 import pl.voidmc.core.util.Text;
 
@@ -30,6 +33,12 @@ public final class CombatManager implements Listener {
 
     public CombatManager(VoidCore plugin) {
         this.plugin = plugin;
+    }
+
+    private void debug(String msg) {
+        if (plugin.getConfig().getBoolean("combat.debug", false)) {
+            plugin.getLogger().info("[Combat] " + msg);
+        }
     }
 
     public void start() {
@@ -65,12 +74,22 @@ public final class CombatManager implements Listener {
         tags.remove(p.getUniqueId());
     }
 
+    /** Domyslnie NIKT nie omija antylogutu (ani OP, ani * w LuckPerms). */
+    private boolean bypass(Player p) {
+        String perm = plugin.getConfig().getString("combat.bypass-permission", "");
+        return perm != null && !perm.isEmpty() && p.hasPermission(perm);
+    }
+
     private void tag(Player p) {
-        if (p.hasPermission("voidcore.combat.bypass")) return;
+        if (bypass(p)) {
+            debug(p.getName() + " ma bypass - pomijam");
+            return;
+        }
         if (plugin.check().isChecked(p)) return;
         int sec = plugin.getConfig().getInt("combat.seconds", 15);
         boolean was = isTagged(p);
         tags.put(p.getUniqueId(), System.currentTimeMillis() + sec * 1000L);
+        debug(p.getName() + " otagowany na " + sec + "s");
         if (!was) p.sendMessage(plugin.prefix() + plugin.raw("combat-start", "%time%", String.valueOf(sec)));
     }
 
@@ -88,21 +107,35 @@ public final class CombatManager implements Listener {
         tag(damager);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKick(PlayerKickEvent e) {
+        // timeout / zerwane polaczenie = ucieczka z walki, wiec NIE traktujemy jako kick admina
+        String r = e.getReason();
+        if (r != null && r.toLowerCase().contains("time")) return;
         kicked.add(e.getPlayer().getUniqueId());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
         boolean wasKicked = kicked.remove(p.getUniqueId());
         boolean tagged = isTagged(p);
         tags.remove(p.getUniqueId());
-        if (tagged && !wasKicked && !p.isDead() && !plugin.check().isChecked(p)) {
-            p.setHealth(0.0);
-            Bukkit.broadcastMessage(plugin.prefix() + plugin.raw("combat-logout", "%player%", p.getName()));
+        debug(p.getName() + " wyszedl: tagged=" + tagged + " kicked=" + wasKicked + " dead=" + p.isDead());
+        if (!tagged || wasKicked || p.isDead() || plugin.check().isChecked(p)) return;
+
+        p.setHealth(0.0);
+        if (!p.isDead()) {
+            // awaryjnie: wyrzuc przedmioty recznie
+            Location loc = p.getLocation();
+            for (ItemStack it : p.getInventory().getContents()) {
+                if (it != null && it.getType() != Material.AIR) {
+                    loc.getWorld().dropItemNaturally(loc, it);
+                }
+            }
+            p.getInventory().clear();
         }
+        Bukkit.broadcastMessage(plugin.prefix() + plugin.raw("combat-logout", "%player%", p.getName()));
     }
 
     @EventHandler

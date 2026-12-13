@@ -65,17 +65,20 @@ ban-screen:
   - ""
   - "&8Odwolanie: discord voidmc.pl"
 
-# Wybory w GUI /voidban i /voidmute (max 7 sztuk kazdy)
+# GUI /voidban <gracz> i /voidmute <gracz> (max 7 pozycji w kazdej liscie)
+# Klikasz powod i czas - po wybraniu obu kara nadaje sie od razu i GUI sie zamyka.
 gui:
   durations: ["1h", "6h", "1d", "3d", "7d", "30d", "perm"]
-  reasons:
-    - "Cheaty / hack"
-    - "Obraza graczy"
+  ban-reasons:
+    - "Cheatowanie"
+    - "Wyzywanie administracji"
+    - "Przyznanie się"
+    - "Brak współpracy"
+  mute-reasons:
     - "Spam / flood"
+    - "Obraza graczy"
     - "Reklama"
-    - "Griefing"
-    - "Wykorzystywanie bledow"
-    - "Lamanie regulaminu"
+    - "Wyzywanie administracji"
 
 mute:
   blocked-commands: [msg, tell, w, whisper, r, reply, m, t, me, say, mail]
@@ -83,6 +86,8 @@ mute:
 # Antylogout
 combat:
   seconds: 15
+  debug: false               # true = loguje w konsoli kto dostaje tag walki i co sie dzieje przy wyjsciu
+  bypass-permission: ""      # puste = nikt nie omija (nawet OP / *). Wpisz np. "voidcore.combat.bypass"
   allowed-commands: [msg, tell, w, r, reply, helpop]
 
 # Sprawdzanie graczy (/sprawdz) - miejsce ustawiasz: /voidcore setcheck
@@ -120,7 +125,7 @@ keyall:
   auto:
     enabled: true
     minutes: [0]       # o ktorej minucie (0 = pelna godzina)
-    hours: []          # puste = co godzine; np. [12,14,16,18,20,22]
+    hours: [14, 16, 18, 20, 22]   # keyall od 14:00 co 2 godziny (puste = co godzine)
   # komendy keyall (te same dla /keyall i automatu)
   commands:
     - "case give key all rzadka 5"

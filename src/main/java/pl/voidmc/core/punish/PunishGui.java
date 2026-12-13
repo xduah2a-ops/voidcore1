@@ -20,12 +20,15 @@ import pl.voidmc.core.util.VoidHolder;
 import java.util.List;
 import java.util.UUID;
 
-/** GUI wyboru czasu i powodu dla /voidban i /voidmute. */
+/**
+ * GUI dla /voidban <gracz> i /voidmute <gracz>.
+ * Klikasz powod i czas (w dowolnej kolejnosci) - po wybraniu obu kara nadaje sie
+ * od razu, a GUI sie zamyka.
+ */
 public final class PunishGui implements Listener {
     private static final int[] DUR = {10, 11, 12, 13, 14, 15, 16};
     private static final int[] RSN = {19, 20, 21, 22, 23, 24, 25};
-    private static final int CONFIRM = 30;
-    private static final int CANCEL = 32;
+    private static final int CANCEL = 31;
 
     private final VoidCore plugin;
 
@@ -39,6 +42,7 @@ public final class PunishGui implements Listener {
         final String targetName;
         String duration;
         String reason;
+        boolean done;
         Inventory inv;
 
         Session(Type type, UUID target, String targetName) {
@@ -66,8 +70,8 @@ public final class PunishGui implements Listener {
         return l.size() > 7 ? l.subList(0, 7) : l;
     }
 
-    private List<String> reasons() {
-        List<String> l = plugin.getConfig().getStringList("gui.reasons");
+    private List<String> reasons(Type type) {
+        List<String> l = plugin.getConfig().getStringList(type == Type.BAN ? "gui.ban-reasons" : "gui.mute-reasons");
         return l.size() > 7 ? l.subList(0, 7) : l;
     }
 
@@ -81,27 +85,29 @@ public final class PunishGui implements Listener {
         if (head.getItemMeta() instanceof SkullMeta sm) {
             sm.setOwningPlayer(Bukkit.getOfflinePlayer(s.target));
             sm.setDisplayName(Text.c("&f" + s.targetName));
-            sm.setLore(List.of(Text.c(s.type == Type.BAN ? "&cBanowanie gracza" : "&6Wyciszanie gracza")));
+            sm.setLore(List.of(
+                    Text.c(s.type == Type.BAN ? "&cBanowanie gracza" : "&6Wyciszanie gracza"),
+                    Text.c("&7Wybierz &fpowod &7i &fczas &7- kara nadaje sie po wybraniu obu.")));
             head.setItemMeta(sm);
         }
         inv.setItem(4, head);
 
+        inv.setItem(9, Items.make(Material.OAK_SIGN, "&e&lCZAS &8➜"));
         List<String> durs = durations();
         for (int i = 0; i < durs.size(); i++) {
             boolean sel = durs.get(i).equals(s.duration);
             inv.setItem(DUR[i], Items.make(sel ? Material.LIME_CONCRETE : Material.CLOCK,
                     (sel ? "&a▶ " : "&e") + durs.get(i), "&7Kliknij aby wybrac czas"));
         }
-        List<String> rs = reasons();
+
+        inv.setItem(18, Items.make(Material.OAK_SIGN, "&c&lPOWOD &8➜"));
+        List<String> rs = reasons(s.type);
         for (int i = 0; i < rs.size(); i++) {
             boolean sel = rs.get(i).equals(s.reason);
             inv.setItem(RSN[i], Items.make(sel ? Material.LIME_CONCRETE : Material.PAPER,
                     (sel ? "&a▶ " : "&f") + rs.get(i), "&7Kliknij aby wybrac powod"));
         }
-        inv.setItem(CONFIRM, Items.make(Material.EMERALD_BLOCK, "&a&lPOTWIERDZ",
-                "&7Czas: &f" + (s.duration == null ? "&cnie wybrano" : s.duration),
-                "&7Powod: &f" + (s.reason == null ? "&cnie wybrano" : s.reason)));
-        inv.setItem(CANCEL, Items.make(Material.REDSTONE_BLOCK, "&c&lANULUJ"));
+        inv.setItem(CANCEL, Items.make(Material.REDSTONE_BLOCK, "&c&lANULUJ", "&7Zamknij bez karania"));
     }
 
     @EventHandler
@@ -110,48 +116,54 @@ public final class PunishGui implements Listener {
         e.setCancelled(true);
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getClickedInventory() == null || e.getClickedInventory() != e.getInventory()) return;
+        if (s.done) return;
         int slot = e.getRawSlot();
 
+        boolean changed = false;
+        List<String> durs = durations();
         for (int i = 0; i < DUR.length; i++) {
-            if (slot == DUR[i] && i < durations().size()) {
-                s.duration = durations().get(i);
-                render(s);
-                return;
+            if (slot == DUR[i] && i < durs.size()) {
+                s.duration = durs.get(i);
+                changed = true;
             }
         }
+        List<String> rs = reasons(s.type);
         for (int i = 0; i < RSN.length; i++) {
-            if (slot == RSN[i] && i < reasons().size()) {
-                s.reason = reasons().get(i);
-                render(s);
-                return;
+            if (slot == RSN[i] && i < rs.size()) {
+                s.reason = rs.get(i);
+                changed = true;
             }
         }
         if (slot == CANCEL) {
+            s.done = true;
             Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
             return;
         }
-        if (slot == CONFIRM) {
-            String perm = s.type == Type.BAN ? "voidcore.ban" : "voidcore.mute";
-            if (!p.hasPermission(perm)) {
-                plugin.send(p, "no-permission");
-                return;
-            }
-            if (s.duration == null || s.reason == null) {
-                plugin.send(p, "gui-missing");
-                return;
-            }
-            long dur = TimeUtil.parse(s.duration);
-            if (dur == TimeUtil.INVALID) {
-                plugin.send(p, "invalid-time");
-                return;
-            }
-            OfflinePlayer target = Bukkit.getOfflinePlayer(s.target);
-            String reason = s.reason;
-            Type type = s.type;
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                p.closeInventory();
-                plugin.punishments().apply(type, p, target, dur, reason);
-            });
+        if (!changed) return;
+
+        if (s.duration == null || s.reason == null) {
+            render(s);
+            return;
         }
+
+        // wybrano powod i czas -> nadaj kare i zamknij GUI
+        String perm = s.type == Type.BAN ? "voidcore.ban" : "voidcore.mute";
+        if (!p.hasPermission(perm)) {
+            plugin.send(p, "no-permission");
+            return;
+        }
+        long dur = TimeUtil.parse(s.duration);
+        if (dur == TimeUtil.INVALID) {
+            plugin.send(p, "invalid-time");
+            return;
+        }
+        s.done = true;
+        OfflinePlayer target = Bukkit.getOfflinePlayer(s.target);
+        String reason = s.reason;
+        Type type = s.type;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            p.closeInventory();
+            plugin.punishments().apply(type, p, target, dur, reason);
+        });
     }
 }
