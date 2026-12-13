@@ -127,7 +127,7 @@ public final class PunishGui implements Listener {
             }
         }
         if (slot == CANCEL) {
-            Bukkit.getScheduler().runTask(plugin, p::closeInventory);
+            Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
             return;
         }
         if (slot == CONFIRM) {
