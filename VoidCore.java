@@ -16,12 +16,15 @@ import pl.voidmc.core.blade.BladeListener;
 import pl.voidmc.core.blade.BladeManager;
 import pl.voidmc.core.check.CheckCommand;
 import pl.voidmc.core.check.CheckManager;
+import pl.voidmc.core.combat.CombatBarrier;
 import pl.voidmc.core.combat.CombatManager;
 import pl.voidmc.core.combat.WorldGuardHook;
 import pl.voidmc.core.events.EventMenu;
 import pl.voidmc.core.events.EventsCommand;
 import pl.voidmc.core.keyall.KeyAllCommand;
 import pl.voidmc.core.keyall.KeyAllManager;
+import pl.voidmc.core.misc.DiscordCommand;
+import pl.voidmc.core.misc.HelpCommand;
 import pl.voidmc.core.punish.PunishCommands;
 import pl.voidmc.core.punish.PunishGui;
 import pl.voidmc.core.punish.PunishListGui;
@@ -103,10 +106,13 @@ public final class VoidCore extends JavaPlugin {
         reg("eventy", new EventsCommand(this));
         reg("sprawdz", new CheckCommand(this));
         reg("ostrze", new BladeCommand(this));
+        reg("dc", new DiscordCommand(this));
+        reg("pomoc", new HelpCommand(this));
         reg("voidcore", new CoreCommand(this));
 
         vanish.start();
         combat.start();
+        new CombatBarrier(this).start();
         keyAll.start();
         getLogger().info("VoidCore wlaczony - voidmc.pl");
     }

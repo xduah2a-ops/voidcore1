@@ -30,6 +30,12 @@ commands:
   ostrze:
     description: Przedmiot Ostrze (zmianka na miecz)
     aliases: [zmianka]
+  dc:
+    description: Link do Discorda
+    aliases: [discord]
+  pomoc:
+    description: Lista Twoich komend i uprawnien
+    aliases: [komendy]
   sprawdz:
     description: Sprawdzanie gracza (teleport na miejsce sprawdzania)
   voidcore:

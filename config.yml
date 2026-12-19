@@ -102,9 +102,20 @@ combat:
   # WorldGuard: w walce nie mozna wejsc do regionu z flaga  voidcore-combat-block deny
   # (np. /rg flag spawn voidcore-combat-block deny) ani do regionow z tej listy (id regionu)
   blocked-regions: [spawn]
+  # czerwona sciana ze szkla (tylko dla gracza w walce, tylko blisko granicy regionu; bloki "na niby")
+  barrier:
+    enabled: true
+    material: RED_STAINED_GLASS
+    radius: 6            # w jakiej odleglosci od gracza sciana sie pojawia
+    height-below: 2
+    height-above: 4
   debug: false               # true = loguje w konsoli kto dostaje tag walki i co sie dzieje przy wyjsciu
   bypass-permission: ""      # puste = nikt nie omija (nawet OP / *). Wpisz np. "voidcore.combat.bypass"
   allowed-commands: [msg, tell, w, r, reply, helpop]
+
+# Link pod komenda /dc
+discord:
+  link: "https://discord.gg/8gMnqNYuV"
 
 # Ostrze (zmianka) - fioletowy barwnik; PPM otwiera GUI, w ktorym wkladasz miecz i losujesz
 # dodatkowe obrazenia w % (od -15% do +55%). Obrazenia miecza = obrazenia * (1 + procent/100).

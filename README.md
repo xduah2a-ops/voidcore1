@@ -19,6 +19,8 @@ Autorski core pod serwer **voidmc.pl** — Paper **1.21.11**, Java **21**.
 | Auto keyall | Od 14:00 co 2 godziny (14, 16, 18, 20, 22): `case give key all rzadka 5` + `epicka 5`; legendarna (1x) tylko w weekendy od 20:00 |
 | `/keyall` | Te same komendy co automat, bez legendarnej |
 | `/ostrze` (alias `/zmianka`) | Przedmiot **Ostrze** (purple dye): PPM otwiera GUI, wkładasz miecz i losujesz zmiankę od -15% do +55% dodatkowych obrażeń |
+| `/dc` | Klikalny link do Discorda |
+| `/pomoc` | Lista komend dostępnych dla gracza; `/pomoc uprawnienia` — jego uprawnienia VoidCore |
 | Blokada Endu | Brak teleportu do Endu; wejście w portal = spawn |
 | Ancient Debris | Nie można kopać (ani wysadzać) |
 | `/voidcore reload`, `setspawn`, `setcheck` | Administracja (`setcheck` = miejsce sprawdzania) |
@@ -39,7 +41,7 @@ Plugin sam rejestruje flagę `voidcore-combat-block`:
 /rg flag spawn voidcore-combat-block deny
 ```
 
-Gracz w walce nie wejdzie do takiego regionu. Dodatkowo regiony z listy `combat.blocked-regions`
+Gracz w walce nie wejdzie do takiego regionu. Gdy jest blisko jego granicy, widzi czerwoną ścianę ze szkła (bloki „na niby”, tylko dla niego; opcje w `combat.barrier`). Dodatkowo regiony z listy `combat.blocked-regions`
 w `config.yml` (domyślnie `spawn`) są blokowane bez ustawiania flagi.
 Omijanie: uprawnienie `voidcore.combat.region-bypass`. Bez WorldGuard ta funkcja jest wyłączona.
 
