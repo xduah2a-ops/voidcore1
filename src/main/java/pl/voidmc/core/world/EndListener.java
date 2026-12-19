@@ -30,6 +30,10 @@ public final class EndListener implements Listener {
     private void handle(Player p, TeleportCause cause) {
         if (cause == TeleportCause.END_PORTAL) {
             Bukkit.getScheduler().runTask(plugin, () -> {
+                if (plugin.combat().isTagged(p)) {
+                    plugin.send(p, "combat-region-blocked");
+                    return;
+                }
                 p.teleport(plugin.getSpawn());
                 plugin.send(p, "end-portal");
             });

@@ -10,9 +10,14 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.voidmc.core.blade.BladeCommand;
+import pl.voidmc.core.blade.BladeGui;
+import pl.voidmc.core.blade.BladeListener;
+import pl.voidmc.core.blade.BladeManager;
 import pl.voidmc.core.check.CheckCommand;
 import pl.voidmc.core.check.CheckManager;
 import pl.voidmc.core.combat.CombatManager;
+import pl.voidmc.core.combat.WorldGuardHook;
 import pl.voidmc.core.events.EventMenu;
 import pl.voidmc.core.events.EventsCommand;
 import pl.voidmc.core.keyall.KeyAllCommand;
@@ -41,10 +46,27 @@ public final class VoidCore extends JavaPlugin {
     private KeyAllManager keyAll;
     private EventMenu eventMenu;
     private CheckManager check;
+    private boolean wgEnabled;
+    private BladeManager blades;
+    private BladeGui bladeGui;
+
+    @Override
+    public void onLoad() {
+        if (getServer().getPluginManager().getPlugin("WorldGuard") != null) {
+            try {
+                WorldGuardHook.registerFlag(this);
+            } catch (Throwable t) {
+                getLogger().warning("Nie udalo sie zarejestrowac flagi WorldGuard: " + t);
+            }
+        }
+    }
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        wgEnabled = getServer().getPluginManager().isPluginEnabled("WorldGuard");
+        getLogger().info(wgEnabled ? "WorldGuard wykryty - blokada regionow w walce aktywna."
+                : "Brak WorldGuard - blokada regionow w walce wylaczona.");
 
         punishments = new PunishmentManager(this);
         punishments.load();
@@ -55,6 +77,8 @@ public final class VoidCore extends JavaPlugin {
         keyAll = new KeyAllManager(this);
         eventMenu = new EventMenu(this);
         check = new CheckManager(this);
+        blades = new BladeManager(this);
+        bladeGui = new BladeGui(this);
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(new GuiProtectListener(), this);
@@ -64,6 +88,8 @@ public final class VoidCore extends JavaPlugin {
         pm.registerEvents(vanish, this);
         pm.registerEvents(combat, this);
         pm.registerEvents(check, this);
+        pm.registerEvents(bladeGui, this);
+        pm.registerEvents(new BladeListener(this), this);
         pm.registerEvents(eventMenu, this);
         pm.registerEvents(new EndListener(this), this);
         pm.registerEvents(new DebrisListener(this), this);
@@ -76,6 +102,7 @@ public final class VoidCore extends JavaPlugin {
         reg("keyall", new KeyAllCommand(this));
         reg("eventy", new EventsCommand(this));
         reg("sprawdz", new CheckCommand(this));
+        reg("ostrze", new BladeCommand(this));
         reg("voidcore", new CoreCommand(this));
 
         vanish.start();
@@ -141,7 +168,10 @@ public final class VoidCore extends JavaPlugin {
     public PunishListGui listGui() { return listGui; }
     public VanishManager vanish() { return vanish; }
     public CombatManager combat() { return combat; }
+    public boolean hasWorldGuard() { return wgEnabled; }
     public CheckManager check() { return check; }
+    public BladeManager blades() { return blades; }
+    public BladeGui bladeGui() { return bladeGui; }
     public KeyAllManager keyAll() { return keyAll; }
     public EventMenu eventMenu() { return eventMenu; }
 }

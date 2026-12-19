@@ -5,6 +5,7 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -12,14 +13,19 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import pl.voidmc.core.VoidCore;
 import pl.voidmc.core.util.Text;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +36,7 @@ public final class CombatManager implements Listener {
     private final VoidCore plugin;
     private final Map<UUID, Long> tags = new ConcurrentHashMap<>();
     private final Set<UUID> kicked = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> regionMsg = new ConcurrentHashMap<>();
 
     public CombatManager(VoidCore plugin) {
         this.plugin = plugin;
@@ -136,6 +143,86 @@ public final class CombatManager implements Listener {
             p.getInventory().clear();
         }
         Bukkit.broadcastMessage(plugin.prefix() + plugin.raw("combat-logout", "%player%", p.getName()));
+    }
+
+    // ---------- perla resetuje licznik ----------
+
+    private void refresh(Player p) {
+        int sec = plugin.getConfig().getInt("combat.seconds", 30);
+        tags.put(p.getUniqueId(), System.currentTimeMillis() + sec * 1000L);
+        debug(p.getName() + " perla - licznik odnowiony do " + sec + "s");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPearlLaunch(ProjectileLaunchEvent e) {
+        if (!plugin.getConfig().getBoolean("combat.pearl-resets", true)) return;
+        if (e.getEntity() instanceof EnderPearl pearl && pearl.getShooter() instanceof Player p && isTagged(p)) {
+            refresh(p);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPearlTeleport(PlayerTeleportEvent e) {
+        if (!plugin.getConfig().getBoolean("combat.pearl-resets", true)) return;
+        if (e.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL && isTagged(e.getPlayer())) {
+            refresh(e.getPlayer());
+        }
+    }
+
+    // ---------- blokada wejscia na spawn / regiony WorldGuard ----------
+
+    private List<String> blockedRegions() {
+        List<String> out = new ArrayList<>();
+        for (String s : plugin.getConfig().getStringList("combat.blocked-regions")) out.add(s.toLowerCase());
+        return out;
+    }
+
+    private boolean entersBlocked(Location from, Location to) {
+        if (!plugin.hasWorldGuard()) return false;
+        try {
+            List<String> names = blockedRegions();
+            return !WorldGuardHook.isBlocked(from, names) && WorldGuardHook.isBlocked(to, names);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void regionMessage(Player p) {
+        long now = System.currentTimeMillis();
+        Long last = regionMsg.get(p.getUniqueId());
+        if (last == null || now - last > 1500) {
+            regionMsg.put(p.getUniqueId(), now);
+            plugin.send(p, "combat-region-blocked");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent e) {
+        if (tags.isEmpty() || !plugin.hasWorldGuard()) return;
+        Location from = e.getFrom();
+        Location to = e.getTo();
+        if (to == null) return;
+        if (from.getBlockX() == to.getBlockX() && from.getBlockY() == to.getBlockY()
+                && from.getBlockZ() == to.getBlockZ()) return;
+        Player p = e.getPlayer();
+        if (!isTagged(p) || p.hasPermission("voidcore.combat.region-bypass")) return;
+        if (entersBlocked(from, to)) {
+            e.setCancelled(true);
+            regionMessage(p);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRegionTeleport(PlayerTeleportEvent e) {
+        if (tags.isEmpty() || !plugin.hasWorldGuard()) return;
+        Player p = e.getPlayer();
+        if (!isTagged(p) || p.hasPermission("voidcore.combat.region-bypass")) return;
+        Location to = e.getTo();
+        if (to == null) return;
+        if (entersBlocked(e.getFrom(), to)) {
+            e.setCancelled(true);
+            regionMessage(p);
+        }
     }
 
     @EventHandler

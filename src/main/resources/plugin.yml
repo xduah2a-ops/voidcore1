@@ -3,6 +3,7 @@ version: '${project.version}'
 main: pl.voidmc.core.VoidCore
 api-version: '1.21'
 author: VoidMC.pl
+softdepend: [WorldGuard]
 description: Core serwera voidmc.pl
 
 commands:
@@ -26,6 +27,9 @@ commands:
   eventy:
     description: Menu eventow
     aliases: [eventy, eventmenu]
+  ostrze:
+    description: Przedmiot Ostrze (zmianka na miecz)
+    aliases: [zmianka]
   sprawdz:
     description: Sprawdzanie gracza (teleport na miejsce sprawdzania)
   voidcore:
@@ -51,11 +55,19 @@ permissions:
     default: op
   voidcore.check:
     default: op
+  voidcore.blade.give:
+    default: op
+  voidcore.blade.set:
+    default: op
   voidcore.events.admin:
     default: op
   voidcore.admin:
     default: op
   voidcore.combat.bypass:
+    description: Omija antylogut (dziala tylko gdy wpiszesz je w combat.bypass-permission)
+    default: false
+  voidcore.combat.region-bypass:
+    description: Moze wchodzic na regiony zablokowane w walce (np. spawn)
     default: false
   voidcore.end.bypass:
     default: false
