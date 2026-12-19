@@ -1,0 +1,242 @@
+# ===== VoidCore - voidmc.pl =====
+prefix: "&5&lVoidMC &8» &7"
+
+messages:
+  no-permission: "&cNie masz uprawnien."
+  player-only: "&cTa komenda jest tylko dla graczy."
+  player-not-found: "&cNie znaleziono takiego gracza (musi byc kiedys na serwerze)."
+  invalid-time: "&cZly czas! Przyklady: &f30m&c, &f1h&c, &f7d&c, &f1d12h&c, &fperm"
+  permanent: "&4na zawsze"
+  exempt: "&cNie mozesz ukarac tego gracza."
+  usage-ban: "&cUzycie: &f/voidban <gracz> [czas] [powod] &7(samo /voidban = lista banow, /voidban <gracz> = GUI)"
+  usage-mute: "&cUzycie: &f/voidmute <gracz> [czas] [powod] &7(samo /voidmute = lista mute, /voidmute <gracz> = GUI)"
+  usage-unban: "&cUzycie: &f/voidunban <gracz>"
+  usage-unmute: "&cUzycie: &f/voidunmute <gracz>"
+  already-banned: "&cTen gracz jest juz zbanowany."
+  already-muted: "&cTen gracz jest juz wyciszony."
+  not-banned: "&cTen gracz nie jest zbanowany."
+  not-muted: "&cTen gracz nie jest wyciszony."
+  ban-broadcast: "&8[&4BAN&8] &f%player% &7zostal zbanowany przez &f%admin% &7na &f%time%&7. Powod: &c%reason%"
+  mute-broadcast: "&8[&6MUTE&8] &f%player% &7zostal wyciszony przez &f%admin% &7na &f%time%&7. Powod: &c%reason%"
+  unban-broadcast: "&8[&aUNBAN&8] &f%player% &7zostal odbanowany przez &f%admin%&7."
+  unmute-broadcast: "&8[&aUNMUTE&8] &f%player% &7zostal odciszony przez &f%admin%&7."
+  you-muted: "&cZostales wyciszony przez &f%admin% &cna &f%time%&c. Powod: &f%reason%"
+  you-unmuted: "&aZostales odciszony."
+  muted-chat: "&cJestes wyciszony! Powod: &f%reason% &8| &cPozostalo: &f%time%"
+  muted-command: "&cNie mozesz uzywac tej komendy bedac wyciszonym!"
+  gui-missing: "&cWybierz czas ORAZ powod kary!"
+  vanish-on: "&aVanish &2WLACZONY&a. Jestes niewidoczny."
+  vanish-off: "&cVanish &4WYLACZONY&c. Jestes widoczny."
+  combat-start: "&c&lWalka! &7Nie wylogowuj sie przez &f%time%s&7!"
+  combat-region-blocked: "&cNie mozesz wejsc na spawn podczas walki!"
+  combat-end: "&a&lKoniec walki! &7Mozesz sie juz bezpiecznie wylogowac."
+  combat-command: "&cNie mozesz uzywac tej komendy podczas walki!"
+  combat-logout: "&8[&cAntyLogout&8] &f%player% &7wylogowal sie podczas walki i &czginal&7!"
+  end-blocked: "&cEnd jest zablokowany!"
+  end-portal: "&5Portal do Endu jest zamkniety - przeniesiono Cie na spawn."
+  debris-blocked: "&cKopanie Ancient Debris jest zablokowane na tym serwerze!"
+  events-disabled: "&cTen event jest teraz nieaktywny."
+  events-toggled: "&7Event &f%id% &7jest teraz: %state%"
+  events-unknown: "&cNie ma takiego eventu w config.yml."
+  events-usage: "&cUzycie: &f/eventy &7| &f/eventy toggle <id>"
+  blade-usage: "&cUzycie: &f/ostrze give [gracz] [ilosc] &7| &f/ostrze set <procent>"
+  blade-given: "&aDano &f%amount%x Ostrze &agraczowi &f%player%&a."
+  blade-received: "&aOtrzymales &f%amount%x &5Ostrze&a."
+  blade-no-sword: "&cWloz miecz w srodkowy slot!"
+  blade-no-item: "&cNie masz przedmiotu &5Ostrze&c!"
+  blade-already: "&cTen miecz ma juz zmianke."
+  blade-rolled: "&7Wylosowano zmianke: %percent% &7dodatkowych obrazen!"
+  blade-rolled-broadcast: "&8[&5Ostrze&8] &f%player% &7wylosowal %percent% &7na swoim mieczu!"
+  blade-set: "&aUstawiono zmianke na mieczu: %percent%"
+  blade-hold-sword: "&cTrzymaj miecz w rece!"
+  blade-invalid-number: "&cPodaj liczbe od -100 do 1000."
+  check-usage: "&cUzycie: &f/sprawdz <gracz> &7| &f/sprawdz koniec <gracz>"
+  check-no-location: "&cNie ustawiono miejsca sprawdzania! Stan tam gdzie chcesz i wpisz &f/voidcore setcheck"
+  check-set: "&aUstawiono miejsce sprawdzania na Twojej pozycji."
+  check-self: "&cNie mozesz sprawdzac samego siebie."
+  check-already: "&cTen gracz jest juz sprawdzany."
+  check-started-staff: "&aSprawdzasz gracza &f%player%&a. Zostal przeteleportowany i zamrozony. Zakoncz: &f/sprawdz koniec %player%"
+  check-started-target: "&c&lJestes sprawdzany przez administracje! &7Nie ruszaj sie i nie wylogowuj sie."
+  check-ended-staff: "&aZakonczono sprawdzanie gracza &f%player%&a."
+  check-ended-target: "&aSprawdzanie zakonczone. Jestes wolny."
+  check-not-checked: "&cTen gracz nie jest aktualnie sprawdzany."
+  check-logout: "&8[&cSprawdzanie&8] &f%player% &7wylogowal sie podczas sprawdzania!"
+  check-command-blocked: "&cNie mozesz uzywac tej komendy podczas sprawdzania."
+  keyall-manual: "&aWykonano keyall."
+  reload: "&aPrzeladowano konfiguracje VoidCore."
+  spawn-set: "&aUstawiono spawn dla portalu Endu na Twojej pozycji."
+
+# Ekran kicka po banie
+ban-screen:
+  - "&5&lVOIDMC.PL"
+  - ""
+  - "&cZostales zbanowany!"
+  - "&7Powod: &f%reason%"
+  - "&7Nalozyl: &f%admin%"
+  - "&7Wygasa za: &f%time%"
+  - ""
+  - "&8Odwolanie: discord voidmc.pl"
+
+# GUI /voidban <gracz> i /voidmute <gracz> (max 7 pozycji w kazdej liscie)
+# Klikasz powod i czas - po wybraniu obu kara nadaje sie od razu i GUI sie zamyka.
+gui:
+  durations: ["1h", "6h", "1d", "3d", "7d", "30d", "perm"]
+  ban-reasons:
+    - "Cheatowanie"
+    - "Wyzywanie administracji"
+    - "Przyznanie się"
+    - "Brak współpracy"
+  mute-reasons:
+    - "Spam / flood"
+    - "Obraza graczy"
+    - "Reklama"
+    - "Wyzywanie administracji"
+
+mute:
+  blocked-commands: [msg, tell, w, whisper, r, reply, m, t, me, say, mail]
+
+# Antylogout
+combat:
+  seconds: 30
+  pearl-resets: true         # perla (rzut i teleport) odnawia licznik walki do pelnych sekund
+  # WorldGuard: w walce nie mozna wejsc do regionu z flaga  voidcore-combat-block deny
+  # (np. /rg flag spawn voidcore-combat-block deny) ani do regionow z tej listy (id regionu)
+  blocked-regions: [spawn]
+  debug: false               # true = loguje w konsoli kto dostaje tag walki i co sie dzieje przy wyjsciu
+  bypass-permission: ""      # puste = nikt nie omija (nawet OP / *). Wpisz np. "voidcore.combat.bypass"
+  allowed-commands: [msg, tell, w, r, reply, helpop]
+
+# Ostrze (zmianka) - fioletowy barwnik; PPM otwiera GUI, w ktorym wkladasz miecz i losujesz
+# dodatkowe obrazenia w % (od -15% do +55%). Obrazenia miecza = obrazenia * (1 + procent/100).
+# Miecz bez zmianki ma 0%. Wylosowany wynik nigdy nie jest 0%.
+# Daj przedmiot:  /ostrze give [gracz] [ilosc]    Ustaw recznie na mieczu w rece: /ostrze set <procent>
+blade:
+  item-name: "&5&lOstrze"
+  item-lore:
+    - "&7Kliknij &fPPM&7, aby otworzyc menu"
+    - "&7i wylosowac zmianke na swoim mieczu."
+    - "&7Zakres: &c-15% &7do &6+55% &7dodatkowych obrazen"
+  gui-title: "&5&lOSTRZE &8» &7Zmianka"
+  allow-reroll: true       # czy mozna losowac ponownie na mieczu, ktory juz ma zmianke
+  broadcast-from: 50       # od ilu % wylosowanie ogloszone na czacie
+  # szanse w % (suma moze byc dowolna - sa liczone proporcjonalnie)
+  ranges:
+    niska:
+      from: -15
+      to: -1
+      chance: 12.0
+    najczestsza:
+      from: 1
+      to: 29
+      chance: 85.9
+    wysoka:
+      from: 30
+      to: 49
+      chance: 2.0
+    najrzadsza:
+      from: 50
+      to: 55
+      chance: 0.1
+
+# Sprawdzanie graczy (/sprawdz) - miejsce ustawiasz: /voidcore setcheck
+# Sprawdzany gracz: ignoruje walke (antylogut na nim nie dziala), jest zamrozony i nie moze nic robic.
+check:
+  location-set: false
+  world: world
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+  teleport-staff: true            # czy admin tez ma byc teleportowany (i wrocic po /sprawdz koniec)
+  allowed-commands: [msg, tell, w, r, reply]
+  logout-ban:                     # kara za wylogowanie w trakcie sprawdzania
+    enabled: false
+    duration: perm
+    reason: "Wylogowanie podczas sprawdzania"
+
+# Spawn (przenoszenie z portalu Endu)
+spawn:
+  world: ""            # pusta = pierwszy swiat (world)
+  custom:              # /voidcore setspawn ustawia to automatycznie
+    enabled: false
+    world: world
+    x: 0.5
+    y: 100.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+
+# Automatyczny keyall
+keyall:
+  timezone: "Europe/Warsaw"
+  auto:
+    enabled: true
+    minutes: [0]       # o ktorej minucie (0 = pelna godzina)
+    hours: [14, 16, 18, 20, 22]   # keyall od 14:00 co 2 godziny (puste = co godzine)
+  # komendy keyall (te same dla /keyall i automatu)
+  commands:
+    - "case give key all rzadka 5"
+    - "case give key all epicka 5"
+  broadcast:
+    - ""
+    - "&5&lKEYALL &8» &7Wszyscy gracze dostali &b5x Rzadki &7i &d5x Epicki &7klucz!"
+    - ""
+  legendary:
+    enabled: true
+    after-hour: 20     # od tej godziny wlacznie (20:00)
+    weekend-only: true # tylko sobota i niedziela
+    once-per-day: true # tylko jedna legendarna dziennie
+    commands:
+      - "case give key all legendarna 1"
+    broadcast:
+      - ""
+      - "&6&lLEGENDARNY KEYALL &8» &7Wszyscy dostali &61x Legendarny &7klucz!"
+      - ""
+
+# Menu eventow (/eventy)
+events:
+  title: "&5&lEVENTY &8» &7VoidMC"
+  rows: 3
+  filler: true
+  status-on: "&a✔ Aktywny &7- kliknij aby dolaczyc"
+  status-off: "&c✖ Obecnie nieaktywny"
+  # commands: "player: komenda" (jako gracz) lub "console: komenda"; %player% = nick
+  list:
+    lms:
+      slot: 10
+      material: DIAMOND_SWORD
+      name: "&c&lLast Man Standing"
+      lore:
+        - "&7Ostatni zywy wygrywa!"
+        - "&7Nagroda: &eklucze + monety"
+      enabled: true
+      commands:
+        - "player: warp lms"
+    spleef:
+      slot: 12
+      material: SNOWBALL
+      name: "&b&lSpleef"
+      lore:
+        - "&7Zniszcz podloge przeciwnikom!"
+      enabled: true
+      commands:
+        - "player: warp spleef"
+    parkour:
+      slot: 14
+      material: LEATHER_BOOTS
+      name: "&a&lParkour"
+      lore:
+        - "&7Przejdz trase najszybciej!"
+      enabled: true
+      commands:
+        - "player: warp parkour"
+    drop:
+      slot: 16
+      material: CHEST
+      name: "&6&lDrop Party"
+      lore:
+        - "&7Lap przedmioty z nieba!"
+      enabled: false
+      commands:
+        - "player: warp dropparty"
